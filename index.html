@@ -18,6 +18,17 @@ h1{margin:0;font-size:22px}
 .b1{background:#dc2626}.b2{background:#d97706}.b3{background:#16a34a}
 #hint{font-size:13px;opacity:.7}
 #done{display:none;text-align:center;padding:30px;max-width:400px}
+.panel{display:none;width:100%;max-width:400px;background:#ffffff10;border-radius:16px;padding:12px;gap:8px;flex-direction:column}
+.panel.show{display:flex}
+.panel input,.panel textarea{padding:10px;border-radius:10px;border:0;font-size:15px;font-family:inherit}
+.panel textarea{min-height:56px;resize:vertical}
+.tbtn{background:#ffffff1f;font-weight:400;font-size:13px;padding:10px 4px}
+#blist{max-height:50vh;overflow-y:auto}
+.bitem{background:#ffffff10;border-radius:12px;padding:10px;margin-top:8px;cursor:pointer;text-align:right}
+.bitem b{display:block;font-size:15px}.bitem .bt{font-size:11px;opacity:.7}
+.bitem .ba{margin-top:8px;font-size:14px;line-height:1.6;color:#a7f3d0}
+.bitem pre{direction:ltr;text-align:left;background:#0006;border-radius:8px;padding:8px;font-size:13px;white-space:pre-wrap}
+.bdel{margin-top:8px;background:#7f1d1d;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:13px}
 </style></head><body>
 <h1>🧠 بطاقات جافاسكريبت</h1>
 <div class="st"><div><b id="sn">0</b>جديدة</div><div><b id="sl">0</b>قيد المراجعة</div><div><b id="sm">0</b>متقنة</div><div><b id="ss">0</b>سلسلة أيام</div></div>
@@ -25,7 +36,10 @@ h1{margin:0;font-size:22px}
 <div id="card"><div id="in"><div class="fc fr"><span class="tag" id="tg"></span><span id="q"></span></div><div class="fc bk" id="a"></div></div></div>
 <div id="hint">اضغط على البطاقة لقلبها</div>
 <div class="row" id="rw"><button class="btn b1" data-g="0">لم أعرفها</button><button class="btn b2" data-g="1">بصعوبة</button><button class="btn b3" data-g="2">عرفتها</button></div>
-<div id="done"><h2>🎉 خلصت مراجعة اليوم!</h2><p>ارجع بكرة لبقية البطاقات. التكرار المتباعد هو سر الحفظ.</p></div>
+<div class="row show" style="display:flex" id="toolsRow"><button class="btn tbtn" id="tAdd">➕ بطاقة</button><button class="btn tbtn" id="tBrowse">📚 الكل (<span id="tCount">0</span>)</button><button class="btn tbtn" id="tQuiz">⏱ اختبار سريع</button><button class="btn tbtn" id="tLim">الحد: 12</button></div>
+<div id="addForm" class="panel"><input id="ft" placeholder="التصنيف (اختياري)"><textarea id="fq" placeholder="السؤال"></textarea><textarea id="fa" placeholder="الإجابة"></textarea><textarea id="fc2" placeholder="كود (اختياري)" style="direction:ltr"></textarea><div class="row show" style="display:flex"><button class="btn b3" id="saveCard">حفظ البطاقة</button><button class="btn b1" id="cancelAdd">إلغاء</button></div></div>
+<div id="browse" class="panel"><input id="bs" placeholder="ابحث في البطاقات..."><div id="blist"></div></div>
+<div id="done"><h2 id="doneQ">🎉 خلصت مراجعة اليوم!</h2><p id="doneP">ارجع بكرة لبقية البطاقات. التكرار المتباعد هو سر الحفظ.</p></div>
 <script>
 const C=[
 ['let / const / var','ما الفرق بين let و const و var؟','var نطاقها الدالة وتُرفع (hoisting) بقيمة undefined. let نطاقها الكتلة {}. const مثل let لكن لا يمكن إعادة إسنادها.','let a=1; a=2;\nconst b=1; // b=2 خطأ'],
@@ -55,19 +69,48 @@ const C=[
 ];
 const DAY=864e5,today=()=>Math.floor(Date.now()/DAY);
 let S=JSON.parse(localStorage.getItem('fc7')||'null')||{c:{},streak:0,last:0,done:0,dd:0};
+if(!S.custom)S.custom=[];if(!S.limit)S.limit=12;
 const $=i=>document.getElementById(i);
-function due(){const d=today();return C.map((_,i)=>i).filter(i=>!S.c[i]||S.c[i].due<=d)}
-let q=[],cur=-1,flipped=false;
-function stats(){let n=0,l=0,m=0;C.forEach((_,i)=>{const c=S.c[i];if(!c)n++;else if(c.iv>=8)m++;else l++});$('sn').textContent=n;$('sl').textContent=l;$('sm').textContent=m;$('ss').textContent=S.streak;$('bar').firstChild.style.width=(m/C.length*100)+'%'}
-function next(){stats();q=due();if(S.dd!=today()){S.dd=today();S.done=0}
- const limit=12;if(!q.length||S.done>=limit&&q.every(i=>!S.c[i]||true)&&S.done>=limit){$('card').style.display='none';$('rw').classList.remove('show');$('hint').style.display='none';$('done').style.display='block';return}
- $('done').style.display='none';$('card').style.display='';$('hint').style.display='';
- cur=q[Math.floor(Math.random()*q.length)];flipped=false;$('in').classList.remove('f');$('rw').classList.remove('show');
- $('tg').textContent=C[cur][0];$('q').textContent=C[cur][1];$('a').innerHTML='<div></div><pre></pre>';$('a').firstChild.textContent=C[cur][2];$('a').lastChild.textContent=C[cur][3]}
+const BASE=C.length;
+const cards=()=>C.concat(S.custom.map(u=>[u.tag||'بطاقتي',u.q,u.a,u.code||'']));
+const keyOf=i=>i<BASE?String(i):'u'+S.custom[i-BASE].id;
+const save=()=>localStorage.setItem('fc7',JSON.stringify(S));
+let cur=-1,flipped=false,mode='srs',quiz=null;
+function dueIdx(){const d=today();return cards().map((_,i)=>i).filter(i=>{const c=S.c[keyOf(i)];return !c||c.due<=d})}
+function stats(){const a=cards();let n=0,l=0,m=0;a.forEach((_,i)=>{const c=S.c[keyOf(i)];if(!c)n++;else if(c.iv>=8)m++;else l++});$('sn').textContent=n;$('sl').textContent=l;$('sm').textContent=m;$('ss').textContent=S.streak;$('bar').firstChild.style.width=(m/a.length*100)+'%';$('tCount').textContent=a.length}
+function hidePanels(){$('addForm').classList.remove('show');$('browse').classList.remove('show')}
+function showCardUI(on){$('card').style.display=on?'':'none';$('hint').style.display=on?'':'none';if(!on)$('rw').classList.remove('show')}
+function showDone(msg){showCardUI(false);hidePanels();$('done').style.display='block';$('doneQ').textContent=msg||'🎉 خلصت مراجعة اليوم!';$('doneP').style.display=msg?'none':''}
+function next(){stats();hidePanels();if(S.dd!=today()){S.dd=today();S.done=0}
+ if(mode=='quiz'){if(!quiz||quiz.i>=quiz.list.length){const sc=quiz?quiz.score:0,tot=quiz?quiz.list.length:0;quiz=null;mode='srs';showDone('🏁 انتهى الاختبار: '+sc+' من '+tot+' صح');return}
+  $('done').style.display='none';renderCard(quiz.list[quiz.i]);return}
+ const q=dueIdx();
+ if(!q.length)showDone(null);
+ else if(S.done>=S.limit)showDone('🎉 وصلت هدفك اليومي ('+S.limit+' بطاقة)! اختبر نفسك بالاختبار السريع لو حابب تكمل.');
+ else{$('done').style.display='none';renderCard(q[Math.floor(Math.random()*q.length)])}}
+function renderCard(i){cur=i;flipped=false;$('in').classList.remove('f');$('rw').classList.remove('show');showCardUI(true);$('done').style.display='none';
+ const a=cards();$('tg').textContent=a[i][0];$('q').textContent=a[i][1];$('a').innerHTML='<div></div><pre></pre>';$('a').firstChild.textContent=a[i][2];const pre=$('a').lastChild;pre.textContent=a[i][3]||'';pre.style.display=a[i][3]?'':'none'}
 $('card').onclick=()=>{if(flipped)return;flipped=true;$('in').classList.add('f');$('rw').classList.add('show');$('hint').style.display='none'};
-document.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{const g=+b.dataset.g,c=S.c[cur]||{iv:0,due:0};
- c.iv=g==0?0:g==1?Math.max(1,c.iv):Math.max(1,c.iv*2);c.due=today()+(g==0?0:c.iv);S.c[cur]=c;S.done++;
+document.querySelectorAll('#rw .btn').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;
+ if(mode=='quiz'){if(g==2)quiz.score++;quiz.i++;next();return}
+ const k=keyOf(cur),c=S.c[k]||{iv:0,due:0};
+ c.iv=g==0?0:g==1?Math.max(1,c.iv):Math.max(1,c.iv*2);c.due=today()+(g==0?0:c.iv);S.c[k]=c;S.done++;
  if(S.last!=today()){S.streak=S.last==today()-1?S.streak+1:1;S.last=today()}
- localStorage.setItem('fc7',JSON.stringify(S));next()});
+ save();next()});
+$('tAdd').onclick=()=>{showCardUI(false);$('done').style.display='none';$('browse').classList.remove('show');$('addForm').classList.toggle('show')};
+$('saveCard').onclick=()=>{const q=$('fq').value.trim(),a=$('fa').value.trim();if(!q||!a)return;S.custom.push({id:Date.now(),tag:$('ft').value.trim(),q,a,code:$('fc2').value.trim()});$('fq').value=$('fa').value=$('ft').value=$('fc2').value='';save();next()};
+$('cancelAdd').onclick=()=>{$('addForm').classList.remove('show');next()};
+function renderBrowse(){const q=($('bs').value||'').trim();const a=cards();const L=$('blist');L.innerHTML='';a.forEach((cd,i)=>{if(q&&!(cd[0]+cd[1]+cd[2]).includes(q))return;
+ const d=document.createElement('div');d.className='bitem';const b=document.createElement('b');b.textContent=cd[1];const t=document.createElement('span');t.className='bt';t.textContent=cd[0]+(i>=BASE?' • بطاقتي':'');d.appendChild(b);d.appendChild(t);
+ d.onclick=()=>{if(d.classList.contains('open'))return;d.classList.add('open');const ans=document.createElement('div');ans.className='ba';ans.textContent=cd[2];d.appendChild(ans);
+  if(cd[3]){const p=document.createElement('pre');p.textContent=cd[3];d.appendChild(p)}
+  if(i>=BASE){const del=document.createElement('button');del.className='bdel';del.textContent='🗑 حذف البطاقة';del.onclick=e=>{e.stopPropagation();S.custom.splice(i-BASE,1);save();stats();renderBrowse()};d.appendChild(del)}};
+ L.appendChild(d)})}
+$('tBrowse').onclick=()=>{showCardUI(false);$('done').style.display='none';$('addForm').classList.remove('show');$('browse').classList.toggle('show');renderBrowse()};
+$('bs').oninput=renderBrowse;
+$('tQuiz').onclick=()=>{const n=cards().length;const idx=[...Array(n).keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=idx[i];idx[i]=idx[j];idx[j]=t}quiz={list:idx.slice(0,Math.min(10,n)),i:0,score:0};mode='quiz';hidePanels();$('done').style.display='none';next()};
+$('tLim').onclick=()=>{S.limit=S.limit==12?20:S.limit==20?50:12;$('tLim').textContent='الحد: '+S.limit;save()};
+$('tLim').textContent='الحد: '+S.limit;
 next();
 </script></body></html>
+
