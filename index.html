@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#1e1b4b"><title>بطاقات جافاسكريبت</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;min-height:100vh;background:linear-gradient(#1e1b4b,#0f172a);color:#e0e7ff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;gap:14px}
+h1{margin:0;font-size:22px}
+.st{display:flex;gap:8px;width:100%;max-width:400px}.st div{flex:1;background:#ffffff12;border-radius:12px;padding:8px;text-align:center;font-size:12px}.st b{display:block;font-size:20px;color:#fbbf24}
+#bar{width:100%;max-width:400px;height:8px;border-radius:5px;background:#ffffff1a;overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#818cf8,#34d399);transition:width .3s}
+#card{width:100%;max-width:400px;min-height:300px;perspective:900px;cursor:pointer}
+#in{position:relative;width:100%;min-height:300px;transition:transform .5s;transform-style:preserve-3d}
+#in.f{transform:rotateY(180deg)}
+.fc{position:absolute;inset:0;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;backface-visibility:hidden;box-shadow:0 12px 30px #0008}
+.fr{background:linear-gradient(135deg,#4338ca,#6d28d9);font-size:21px;line-height:1.6;font-weight:700}
+.bk{background:linear-gradient(135deg,#065f46,#0f766e);transform:rotateY(180deg);font-size:17px;line-height:1.7}
+.bk pre{direction:ltr;text-align:left;background:#0006;border-radius:10px;padding:10px;margin:8px 0 0;font-size:14px;white-space:pre-wrap;max-width:100%}
+.tag{position:absolute;top:12px;right:16px;font-size:12px;opacity:.7}
+.row{display:none;gap:10px;width:100%;max-width:400px}.row.show{display:flex}
+.btn{flex:1;padding:14px 4px;border-radius:14px;border:0;color:#fff;font-size:16px;font-weight:800}
+.b1{background:#dc2626}.b2{background:#d97706}.b3{background:#16a34a}
+#hint{font-size:13px;opacity:.7}
+#done{display:none;text-align:center;padding:30px;max-width:400px}
+</style></head><body>
+<h1>🧠 بطاقات جافاسكريبت</h1>
+<div class="st"><div><b id="sn">0</b>جديدة</div><div><b id="sl">0</b>قيد المراجعة</div><div><b id="sm">0</b>متقنة</div><div><b id="ss">0</b>سلسلة أيام</div></div>
+<div id="bar"><i></i></div>
+<div id="card"><div id="in"><div class="fc fr"><span class="tag" id="tg"></span><span id="q"></span></div><div class="fc bk" id="a"></div></div></div>
+<div id="hint">اضغط على البطاقة لقلبها</div>
+<div class="row" id="rw"><button class="btn b1" data-g="0">لم أعرفها</button><button class="btn b2" data-g="1">بصعوبة</button><button class="btn b3" data-g="2">عرفتها</button></div>
+<div id="done"><h2>🎉 خلصت مراجعة اليوم!</h2><p>ارجع بكرة لبقية البطاقات. التكرار المتباعد هو سر الحفظ.</p></div>
+<script>
+const C=[
+['let / const / var','ما الفرق بين let و const و var؟','var نطاقها الدالة وتُرفع (hoisting) بقيمة undefined. let نطاقها الكتلة {}. const مثل let لكن لا يمكن إعادة إسنادها.','let a=1; a=2;\nconst b=1; // b=2 خطأ'],
+['Closures','ما هو الـ closure؟','دالة تتذكر المتغيرات من النطاق الذي أُنشئت فيه حتى بعد انتهاء ذلك النطاق.','function counter(){\n let c=0;\n return ()=>++c;\n}\nconst n=counter(); n(); n(); // 2'],
+['Promises','ما حالات الـ Promise الثلاث؟','pending (قيد الانتظار)، fulfilled (تمت بنجاح)، rejected (فشلت). وبعد أن تستقر لا تتغير.','new Promise((res,rej)=>res(1))\n .then(v=>v+1)\n .catch(console.error)'],
+['async/await','ماذا يفعل await؟','يوقف تنفيذ الدالة async حتى يستقر الـ Promise ثم يعيد قيمته أو يرمي الخطأ. لا يوقف باقي البرنامج.','async function f(){\n const r=await fetch(url);\n return r.json();\n}'],
+['this','إلى ماذا يشير this في الدالة السهمية؟','لا تملك الدالة السهمية this خاصة بها، فترث this من النطاق المحيط بها وقت تعريفها.','const o={n:1,f(){return ()=>this.n}};\no.f()() // 1'],
+['==  و ===','ما الفرق بين == و ===؟','== تقارن بعد تحويل الأنواع، === تقارن القيمة والنوع بدون تحويل. استخدم === دائماً تقريباً.','0==\'0\' // true\n0===\'0\' // false'],
+['Event Loop','كيف يعمل الـ event loop؟','JS خيط واحد. المهام المتزامنة تُنفذ أولاً، ثم microtasks (Promises)، ثم macrotasks (setTimeout) بالدور.','setTimeout(()=>log(1));\nPromise.resolve().then(()=>log(2));\nlog(3); // 3 2 1'],
+['Array.map','ماذا تعيد map؟','مصفوفة جديدة بنفس الطول، كل عنصر هو ناتج الدالة على العنصر الأصلي. لا تغيّر الأصل.','[1,2,3].map(x=>x*2) // [2,4,6]'],
+['Array.filter','ماذا تفعل filter؟','تعيد مصفوفة جديدة بالعناصر التي أعادت فيها الدالة قيمة صحيحة (truthy).','[1,2,3,4].filter(x=>x%2==0) // [2,4]'],
+['Array.reduce','كيف تعمل reduce؟','تجمّع عناصر المصفوفة في قيمة واحدة باستخدام دالة تجميع وقيمة ابتدائية.','[1,2,3].reduce((s,x)=>s+x,0) // 6'],
+['Destructuring','ما هو الـ destructuring؟','استخراج قيم من مصفوفة أو كائن إلى متغيرات بسطر واحد.','const {a,b=5}={a:1};\nconst [x,y]=[10,20];'],
+['Spread / Rest','ما الفرق بين spread و rest؟','الصيغة ... واحدة. spread تفرد العناصر، و rest تجمع الباقي في مصفوفة.','const a=[...[1,2],3];\nfunction f(...args){}'],
+['Prototype','ما هو الـ prototype؟','كل كائن له رابط إلى كائن آخر يرث منه الخصائص. البحث عن الخاصية يمشي على هذه السلسلة.','Object.getPrototypeOf([])===Array.prototype'],
+['Hoisting','ما هو الـ hoisting؟','رفع التصريحات لأعلى نطاقها قبل التنفيذ. الدوال تُرفع كاملة، و let/const تُرفع لكنها في المنطقة الميتة (TDZ).','console.log(a); // undefined\nvar a=1;'],
+['null و undefined','ما الفرق بين null و undefined؟','undefined: لم تُعطَ قيمة. null: قيمة فارغة وضعتها أنت عمداً. typeof null يعطي object (خطأ تاريخي).','let a; // undefined\nlet b=null;'],
+['Optional chaining','ماذا يفعل ?. و ??','?. توقف القراءة وتعيد undefined إذا كان الجزء قبلها null أو undefined. ?? تعطي القيمة البديلة فقط لـ null/undefined.','user?.address?.city ?? "غير معروف"'],
+['Debounce','ما هو الـ debounce؟','تأخير تنفيذ دالة حتى يتوقف الاستدعاء المتكرر لمدة معينة. مفيد في البحث أثناء الكتابة.','let t;\ninput.oninput=()=>{\n clearTimeout(t);\n t=setTimeout(search,300);\n}'],
+['JSON','كيف تحوّل كائناً إلى نص والعكس؟','JSON.stringify(obj) للتحويل إلى نص، و JSON.parse(str) لاسترجاع الكائن.','JSON.parse(JSON.stringify({a:1}))'],
+['localStorage','ما حدود localStorage؟','يخزن نصوصاً فقط (حوالي 5MB)، متزامن، يبقى بعد إغلاق المتصفح. استخدم JSON للكائنات.','localStorage.setItem("k",JSON.stringify(o))'],
+['Promise.all','ماذا تعيد Promise.all؟','Promise يتحقق بمصفوفة النتائج عندما تنجح كلها، ويفشل فوراً عند فشل أي واحد.','const [a,b]=await Promise.all([f1(),f2()]);'],
+['Event delegation','ما هو الـ event delegation؟','وضع مستمع واحد على العنصر الأب والتعامل مع الأبناء عبر event.target بدل مستمع لكل ابن.','list.onclick=e=>{\n if(e.target.matches("li"))...\n}'],
+['Map و Set','متى أستخدم Map و Set؟','Map: مفاتيح من أي نوع مع الحفاظ على الترتيب. Set: مجموعة قيم فريدة. كلاهما أسرع للبحث من المصفوفة.','[...new Set([1,1,2])] // [1,2]'],
+['Template literals','ما فائدة الـ template literals؟','نصوص بعلامة ` تدعم التضمين ${} وعدة أسطر بسهولة.','`مرحبا ${name}`'],
+['Shallow vs deep copy','ما الفرق بين النسخ السطحي والعميق؟','السطحي ينسخ المستوى الأول فقط (الكائنات الداخلية مشتركة). العميق ينسخ كل شيء، مثلاً بـ structuredClone.','const c=structuredClone(obj);']
+];
+const DAY=864e5,today=()=>Math.floor(Date.now()/DAY);
+let S=JSON.parse(localStorage.getItem('fc7')||'null')||{c:{},streak:0,last:0,done:0,dd:0};
+const $=i=>document.getElementById(i);
+function due(){const d=today();return C.map((_,i)=>i).filter(i=>!S.c[i]||S.c[i].due<=d)}
+let q=[],cur=-1,flipped=false;
+function stats(){let n=0,l=0,m=0;C.forEach((_,i)=>{const c=S.c[i];if(!c)n++;else if(c.iv>=8)m++;else l++});$('sn').textContent=n;$('sl').textContent=l;$('sm').textContent=m;$('ss').textContent=S.streak;$('bar').firstChild.style.width=(m/C.length*100)+'%'}
+function next(){stats();q=due();if(S.dd!=today()){S.dd=today();S.done=0}
+ const limit=12;if(!q.length||S.done>=limit&&q.every(i=>!S.c[i]||true)&&S.done>=limit){$('card').style.display='none';$('rw').classList.remove('show');$('hint').style.display='none';$('done').style.display='block';return}
+ $('done').style.display='none';$('card').style.display='';$('hint').style.display='';
+ cur=q[Math.floor(Math.random()*q.length)];flipped=false;$('in').classList.remove('f');$('rw').classList.remove('show');
+ $('tg').textContent=C[cur][0];$('q').textContent=C[cur][1];$('a').innerHTML='<div></div><pre></pre>';$('a').firstChild.textContent=C[cur][2];$('a').lastChild.textContent=C[cur][3]}
+$('card').onclick=()=>{if(flipped)return;flipped=true;$('in').classList.add('f');$('rw').classList.add('show');$('hint').style.display='none'};
+document.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{const g=+b.dataset.g,c=S.c[cur]||{iv:0,due:0};
+ c.iv=g==0?0:g==1?Math.max(1,c.iv):Math.max(1,c.iv*2);c.due=today()+(g==0?0:c.iv);S.c[cur]=c;S.done++;
+ if(S.last!=today()){S.streak=S.last==today()-1?S.streak+1:1;S.last=today()}
+ localStorage.setItem('fc7',JSON.stringify(S));next()});
+next();
+</script></body></html>
