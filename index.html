@@ -81,13 +81,20 @@ const C=[
 ['Async: AbortController','كيف ألغي طلب fetch جارٍ؟','بتمرير signal من AbortController إلى fetch، ثم استدعاء abort() عند الحاجة، فيُرفض الطلب بخطأ AbortError.','const c=new AbortController();\nfetch(url,{signal:c.signal});\nc.abort();']
 ];
 const DAY=864e5,today=()=>Math.floor(Date.now()/DAY);
-let S=JSON.parse(localStorage.getItem('fc7')||'null')||{c:{},streak:0,last:0,done:0,dd:0};
-if(!S.custom)S.custom=[];if(!S.limit)S.limit=12;
+let S={c:{},streak:0,last:0,done:0,dd:0,custom:[],limit:12};
+try{const s=JSON.parse(localStorage.getItem('fc7')||'null');
+ if(s&&typeof s==='object'&&!Array.isArray(s)){
+  if(s.c&&typeof s.c==='object'&&!Array.isArray(s.c)){S.c={};for(const k in s.c){const v=s.c[k];if(v&&typeof v==='object'&&typeof v.iv==='number'&&isFinite(v.iv)&&typeof v.due==='number'&&isFinite(v.due))S.c[k]={iv:v.iv,due:v.due}}}
+  ['streak','last','done','dd'].forEach(k=>{if(typeof s[k]==='number'&&isFinite(s[k]))S[k]=s[k]});
+  if(Array.isArray(s.custom))S.custom=s.custom.filter(u=>u&&typeof u.q==='string'&&typeof u.a==='string').map(u=>({id:(typeof u.id==='number'&&isFinite(u.id))?u.id:Date.now(),tag:typeof u.tag==='string'?u.tag:'',q:u.q,a:u.a,code:typeof u.code==='string'?u.code:''}));
+  if(typeof s.limit==='number'&&isFinite(s.limit)&&s.limit>0)S.limit=s.limit;
+ }
+}catch(e){try{localStorage.removeItem('fc7')}catch(_){}}
 const $=i=>document.getElementById(i);
 const BASE=C.length;
 const cards=()=>C.concat(S.custom.map(u=>[u.tag||'بطاقتي',u.q,u.a,u.code||'']));
 const keyOf=i=>i<BASE?String(i):'u'+S.custom[i-BASE].id;
-const save=()=>localStorage.setItem('fc7',JSON.stringify(S));
+const save=()=>{try{localStorage.setItem('fc7',JSON.stringify(S))}catch(e){}};
 let cur=-1,flipped=false,mode='srs',quiz=null;
 function dueIdx(){const d=today();return cards().map((_,i)=>i).filter(i=>{const c=S.c[keyOf(i)];return !c||c.due<=d})}
 function stats(){const a=cards();let n=0,l=0,m=0;a.forEach((_,i)=>{const c=S.c[keyOf(i)];if(!c)n++;else if(c.iv>=8)m++;else l++});$('sn').textContent=n;$('sl').textContent=l;$('sm').textContent=m;$('ss').textContent=S.streak;$('bar').firstChild.style.width=(m/a.length*100)+'%';$('tCount').textContent=a.length}
