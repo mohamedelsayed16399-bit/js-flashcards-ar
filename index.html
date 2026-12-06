@@ -68,7 +68,17 @@ const C=[
 ['Event delegation','ما هو الـ event delegation؟','وضع مستمع واحد على العنصر الأب والتعامل مع الأبناء عبر event.target بدل مستمع لكل ابن.','list.onclick=e=>{\n if(e.target.matches("li"))...\n}'],
 ['Map و Set','متى أستخدم Map و Set؟','Map: مفاتيح من أي نوع مع الحفاظ على الترتيب. Set: مجموعة قيم فريدة. كلاهما أسرع للبحث من المصفوفة.','[...new Set([1,1,2])] // [1,2]'],
 ['Template literals','ما فائدة الـ template literals؟','نصوص بعلامة ` تدعم التضمين ${} وعدة أسطر بسهولة.','`مرحبا ${name}`'],
-['Shallow vs deep copy','ما الفرق بين النسخ السطحي والعميق؟','السطحي ينسخ المستوى الأول فقط (الكائنات الداخلية مشتركة). العميق ينسخ كل شيء، مثلاً بـ structuredClone.','const c=structuredClone(obj);']
+['Shallow vs deep copy','ما الفرق بين النسخ السطحي والعميق؟','السطحي ينسخ المستوى الأول فقط (الكائنات الداخلية مشتركة). العميق ينسخ كل شيء، مثلاً بـ structuredClone.','const c=structuredClone(obj);'],
+['DOM: querySelector','ما الفرق بين querySelector و getElementById؟','querySelector تقبل أي محدد CSS وتعيد أول عنصر مطابق، و querySelectorAll تعيد الكل. getElementById أسرع لكنها للـ id فقط.','const el=document.querySelector(".btn");\nconst all=document.querySelectorAll("li");'],
+['DOM: addEventListener','كيف أضيف مستمع حدث لعنصر؟','بـ addEventListener مع اسم الحدث والدالة. ويمكن إزالته بـ removeEventListener بنفس مرجع الدالة.','btn.addEventListener("click",onTap);\nbtn.removeEventListener("click",onTap);'],
+['DOM: classList','كيف أبدّل كلاس على عنصر؟','classList.toggle تضيف الكلاس إن لم يوجد وتحذفه إن وجد. و add/remove/contains للتحكم المباشر.','el.classList.toggle("open");\nel.classList.contains("open");'],
+['DOM: إنشاء عناصر','كيف أنشئ عنصراً وأضيفه للصفحة؟','createElement تنشئ العنصر، ثم appendChild أو append تضيفه داخل عنصر أب.','const li=document.createElement("li");\nli.textContent="جديد";\nlist.appendChild(li);'],
+['DOM: textContent','ما الفرق بين textContent و innerHTML؟','textContent تتعامل مع المحتوى كنص آمن. innerHTML تفسره كـ HTML، وهي أخطر مع بيانات المستخدم (XSS).','el.textContent=userInput; // آمن\nel.innerHTML=userInput; // خطر'],
+['Async: Promise.allSettled','ماذا تعيد Promise.allSettled؟','تنتظر استقرار كل الوعود (نجاحاً أو فشلاً) وتعيد مصفوفة بحالة كل واحد وقيمته أو سببه، دون أن تفشل عند أول خطأ.','const r=await Promise.allSettled([f1(),f2()]);\nr[0].status // "fulfilled" أو "rejected"'],
+['Async: معالجة الأخطاء','كيف أمسك خطأ دالة async؟','بـ try/catch حول await، أو بـ .catch على الـ Promise المعاد. الخطأ غير الممسوك يصبح unhandled rejection.','try{ await f(); }catch(e){ log(e); }'],
+['Async: fetch','ماذا تعيد fetch عند خطأ 404؟','لا ترفض الـ Promise عند أخطاء HTTP؛ تتحقق بنجاح مع res.ok=false. الرفض يكون عند فشل الشبكة فقط.','const r=await fetch(url);\nif(!r.ok) throw new Error(r.status);'],
+['Async: Promise.race','متى أستخدم Promise.race؟','عندما تريد نتيجة أول Promise يستقر، مثلاً لعمل مهلة زمنية (timeout) لأي طلب.','const timeout=new Promise((_,rej)=>\n setTimeout(()=>rej(new Error("timeout")),5000));\nawait Promise.race([fetch(url),timeout]);'],
+['Async: AbortController','كيف ألغي طلب fetch جارٍ؟','بتمرير signal من AbortController إلى fetch، ثم استدعاء abort() عند الحاجة، فيُرفض الطلب بخطأ AbortError.','const c=new AbortController();\nfetch(url,{signal:c.signal});\nc.abort();']
 ];
 const DAY=864e5,today=()=>Math.floor(Date.now()/DAY);
 let S=JSON.parse(localStorage.getItem('fc7')||'null')||{c:{},streak:0,last:0,done:0,dd:0};
