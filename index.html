@@ -32,7 +32,7 @@ h1{margin:0;font-size:22px}
 .bitem .ba{margin-top:8px;font-size:14px;line-height:1.6;color:#a7f3d0}
 .bitem pre{direction:ltr;text-align:left;background:#0006;border-radius:8px;padding:8px;font-size:13px;white-space:pre-wrap}
 .bdel{margin-top:8px;background:#7f1d1d;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:13px}
-</style><style>/* simfix3-E: tap targets >=44px (round-3 #5) */button,[role="button"]{min-height:44px}</style>
+</style><style>/* simfix4: overflow guards */html,body{max-width:100%;overflow-x:hidden}.st div,.btn,.panel input,.panel textarea{min-width:0}.st,.row{flex-wrap:wrap}.fc,.bitem,#q,#a{overflow-wrap:anywhere;max-width:100%}.bk pre,.bitem pre{overflow-wrap:anywhere}img,canvas{max-width:100%}</style><style>/* simfix3-E: tap targets >=44px (round-3 #5) */button,[role="button"]{min-height:44px}</style>
 </head><body>
 <h1>🧠 بطاقات جافاسكريبت</h1>
 <div class="st"><div><b id="sn">0</b>جديدة</div><div><b id="sl">0</b>قيد المراجعة</div><div><b id="sm">0</b>متقنة</div><div><b id="ss">0</b>سلسلة أيام</div></div>
@@ -140,7 +140,8 @@ next();
 </div>
 <script>
 function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
-function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+function museToast(msg){var t=document.getElementById('muse-toast');if(!t){t=document.createElement('div');t.id='muse-toast';t.setAttribute('role','status');t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:10px;font-size:15px;z-index:99999;max-width:90vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},3500);}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad');Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){museToast('ملف غير صالح');}};r.readAsText(f);}
 </script>
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
