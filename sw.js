@@ -1,5 +1,5 @@
 // service worker — التحديثات توصل للمستخدم على طول، والأوفلاين لسه شغال
-const CACHE = 'js-flashcards-ar-v8';
+const CACHE = 'js-flashcards-ar-v9';
 const PREFIX = 'js-flashcards-ar-';
 const CORE = ['./', './index.html'];
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
